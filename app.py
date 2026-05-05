@@ -53,10 +53,10 @@ def index():
         category = request.form.get('category').lower()
 
         if product_exist(name, company.id):
-            flash('Такий товар вже є!')
+            flash('такой товар уже есть')
         else:
             add_product(name, price, category, company.id)
-            flash('Товар додано!')
+            flash('Товар +')
 
         return redirect(url_for('index'))
 
@@ -82,7 +82,7 @@ def delete(name):
     company = current_company()
     delete_product(name, company.id)
 
-    flash(f'Товар {name} - видалено!')
+    flash(f'товар {name} удалено')
     return redirect(url_for('index'))
 
 
@@ -93,20 +93,20 @@ def register():
         password = request.form.get('password')
 
         if not name_company:
-            flash('Логін не може бути порожнім!')
+            flash('логин не может быть неправильним')
             return redirect(url_for('register'))
 
         if not is_valid_password(password):
-            flash('Пароль має містити: 6+ символів, літеру, цифру та спецсимвол.')
+            flash('Пароль должен иметь: 6+ символов, букву, цифру та спецсимвол')
             return redirect(url_for('register'))
 
         if company_exists(name_company):
-            flash('Така компанія вже є!')
+            flash('такая компания уже есть')
             return redirect(url_for('register'))
         else:
             password_hash = generate_password_hash(password)
             add_company(name_company, password_hash)
-            flash(f'Компанія {name_company} зареєстрована!')
+            flash(f'Компания {name_company} зареганая')
             return redirect(url_for('login'))
 
     return render_template('register.html')
@@ -119,16 +119,16 @@ def login():
         password = request.form.get('password')
 
         if not company_exists(name_company):
-            flash(f'Компанія {name_company} НЕ ІСНУЄ!')
+            flash(f'компание {name_company} нету')
             return redirect(url_for('login'))
 
         company = get_company_by_name(name_company)
         if not check_password_hash(company.password, password):
-            flash(f'Пароль НЕкоректний')
+            flash(f'пароль некорект')
             return redirect(url_for('login'))
 
         session['company_name'] = company.name
-        flash(f'Вітаємо, {company.name}!')
+        flash(f'Поздравляем {company.name}')
         return redirect(url_for('index'))
 
     return render_template('login.html')
@@ -137,7 +137,7 @@ def login():
 @app.route('/logout')
 def logout():
     session.pop('company_name', None)
-    flash("Ви вийшли з системи")
+    flash("вы вишли из системи")
     return redirect(url_for('login'))
 
 
